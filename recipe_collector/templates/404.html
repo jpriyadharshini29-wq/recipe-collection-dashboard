@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found – Recipe Collector{% endblock %}
+{% block content %}
+<div class="not-found fade-in">
+  <div>🍽️</div>
+  <h1>404</h1>
+  <h2>Recipe Not Found</h2>
+  <p>Looks like this page went missing from the kitchen!</p>
+  <a href="{{ url_for('home') }}" class="btn-explore" style="font-size:15px;padding:12px 28px">
+    <i class="fas fa-house"></i> Back to Home
+  </a>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Saved Recipes – Recipe Collector{% endblock %}
+{% block content %}
+<div class="section-header fade-in" style="margin-bottom:20px">
+  <h2><i class="fas fa-bookmark" style="color:var(--orange);margin-right:8px"></i>Saved Recipes</h2>
+  <span style="font-size:13px;color:var(--text-muted)">{{ recipes|length }} recipes</span>
+</div>
+
+{% if recipes %}
+<div class="recipe-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+  {% for r in recipes %}
+  <div class="recipe-card card-animate" id="saved-card-{{ r.id }}">
+    <div class="recipe-card-img">
+      <img src="{{ r.image }}" alt="{{ r.title }}" loading="lazy">
+      <span class="card-badge badge-{{ r.cuisine|lower }}">{{ r.cuisine }}</span>
+      <button class="card-save-btn active" data-id="{{ r.id }}" onclick="removeSaved({{ r.id }})">
+        <i class="fas fa-bookmark"></i>
+      </button>
+    </div>
+    <div class="recipe-card-body">
+      <h3><a href="{{ url_for('recipe_detail', recipe_id=r.id) }}">{{ r.title }}</a></h3>
+      <div class="recipe-meta">
+        <span><i class="fas fa-star star"></i> {{ r.rating }}</span>
+        <span><i class="fas fa-clock"></i> {{ r.cook_time }}m</span>
+        <span class="difficulty-badge diff-{{ r.difficulty|lower }}">{{ r.difficulty }}</span>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state fade-in">
+  <i class="fas fa-bookmark"></i>
+  <h3>No saved recipes yet</h3>
+  <p>Bookmark recipes to find them easily later</p>
+  <a href="{{ url_for('all_recipes') }}" class="btn-explore">Browse Recipes</a>
+</div>
+{% endif %}
+
+{% block extra_js %}
+<script>
+async function removeSaved(id) {
+  const res = await fetch(`/api/save/${id}`, { method: 'POST' });
+  const data = await res.json();
+  if (data.action === 'removed') {
+    const card = document.getElementById(`saved-card-${id}`);
+    card.style.opacity = '0'; card.style.transform = 'scale(0.95)'; card.style.transition = '0.3s';
+    setTimeout(() => card?.remove(), 300);
+    showToast('Removed from saved', 'info');
+  }
+}
+</script>
+{% endblock %}
+{% endblock %}

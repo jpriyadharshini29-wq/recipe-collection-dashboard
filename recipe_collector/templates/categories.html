@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Categories – Recipe Collector{% endblock %}
+{% block content %}
+<div class="section-header fade-in" style="margin-bottom:20px">
+  <h2>Recipe Categories</h2>
+  <span style="font-size:13px;color:var(--text-muted)">{{ categories|length }} categories</span>
+</div>
+
+{% set cat_icons = {
+  'Breakfast': ('☀️', 'linear-gradient(135deg,#FEF9C3,#FDE68A)'),
+  'Lunch': ('🥗', 'linear-gradient(135deg,#DCFCE7,#BBF7D0)'),
+  'Dinner': ('🍽️', 'linear-gradient(135deg,#EDE9FE,#DDD6FE)'),
+  'Desserts': ('🎂', 'linear-gradient(135deg,#FCE7F3,#FBCFE8)'),
+  'Snacks': ('🍟', 'linear-gradient(135deg,#FEF3C7,#FDE68A)'),
+  'Beverages': ('🥤', 'linear-gradient(135deg,#DBEAFE,#BFDBFE)'),
+  'Other': ('🍴', 'linear-gradient(135deg,#F3F4F6,#E5E7EB)')
+} %}
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px">
+  {% for cat in categories %}
+  {% set icon_data = cat_icons.get(cat.category, ('🍴','linear-gradient(135deg,#F3F4F6,#E5E7EB)')) %}
+  <a href="{{ url_for('category_detail', cat_name=cat.category) }}" class="cat-card card-animate">
+    <div class="cat-card-img" style="background:{{ icon_data[1] }};display:flex;align-items:center;justify-content:center;font-size:56px">
+      {{ icon_data[0] }}
+    </div>
+    <div class="cat-card-body">
+      <div class="cat-card-title">{{ cat.category }}</div>
+      <div class="cat-card-count">{{ cat.cnt }} recipes</div>
+      <div style="margin-top:8px;font-size:12px;color:var(--orange);font-weight:500">
+        Browse recipes <i class="fas fa-arrow-right"></i>
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

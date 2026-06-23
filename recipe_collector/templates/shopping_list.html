@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Shopping List – Recipe Collector{% endblock %}
+
+{% block content %}
+<div class="section-header fade-in" style="margin-bottom:16px">
+  <h2><i class="fas fa-cart-shopping" style="color:var(--orange);margin-right:8px"></i>Shopping List</h2>
+  <span style="font-size:13px;color:var(--text-muted)">{{ items|length }} items</span>
+</div>
+
+<!-- ADD ITEM -->
+<div class="add-item-form fade-in">
+  <input type="text" id="shopItemInput" placeholder="Add an ingredient..." onkeydown="if(event.key==='Enter')addShopItem()">
+  <input type="text" id="shopQtyInput" placeholder="Qty (e.g. 2 cups)" style="max-width:140px" onkeydown="if(event.key==='Enter')addShopItem()">
+  <button class="btn-add" onclick="addShopItem()"><i class="fas fa-plus"></i> Add</button>
+</div>
+
+<!-- LIST -->
+<div id="shoppingListContainer">
+  {% if items %}
+    {% set incomplete = items|selectattr('completed','equalto',0)|list %}
+    {% set complete = items|selectattr('completed','equalto',1)|list %}
+
+    {% if incomplete %}
+    <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">
+      To Buy ({{ incomplete|length }})
+    </div>
+    {% for item in incomplete %}
+    <div class="shopping-item" id="shop-{{ item.id }}">
+      <div class="shop-checkbox" onclick="toggleShop({{ item.id }}, this)"></div>
+      <span class="item-name">{{ item.item }}</span>
+      <span class="item-qty">{{ item.quantity }}</span>
+      <i class="fas fa-trash shop-delete" onclick="deleteShopItem({{ item.id }}, this)"></i>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if complete %}
+    <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-top:16px;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">
+      Completed ({{ complete|length }})
+    </div>
+    {% for item in complete %}
+    <div class="shopping-item completed" id="shop-{{ item.id }}">
+      <div class="shop-checkbox checked" onclick="toggleShop({{ item.id }}, this)"><i class="fas fa-check"></i></div>
+      <span class="item-name">{{ item.item }}</span>
+      <span class="item-qty">{{ item.quantity }}</span>
+      <i class="fas fa-trash shop-delete" onclick="deleteShopItem({{ item.id }}, this)"></i>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+  {% else %}
+  <div class="empty-state fade-in">
+    <i class="fas fa-cart-shopping"></i>
+    <h3>Your shopping list is empty</h3>
+    <p>Add items above or generate from a recipe's detail page</p>
+    <a href="{{ url_for('all_recipes') }}" class="btn-explore">Browse Recipes</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

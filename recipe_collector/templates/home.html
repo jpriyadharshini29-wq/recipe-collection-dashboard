@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}Recipe Collector – Discover Delicious Recipes{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<div class="hero-banner fade-in">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <h1>Discover Delicious Recipes</h1>
+    <p>Find and collect the best recipes from around the web</p>
+    <a href="{{ url_for('all_recipes') }}" class="btn-hero">
+      Explore Recipes <i class="fas fa-arrow-right"></i>
+    </a>
+  </div>
+</div>
+
+<div class="home-grid">
+  <div class="home-main">
+
+    <!-- STATS -->
+    <div class="stats-grid fade-in">
+      <div class="stat-card">
+        <div class="stat-icon purple"><i class="fas fa-book-open"></i></div>
+        <div>
+          <div class="stat-value">{{ total_recipes }}</div>
+          <div class="stat-label">Total Recipes</div>
+          <div class="stat-change"><i class="fas fa-arrow-up"></i> +5 this week</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange"><i class="fas fa-layer-group"></i></div>
+        <div>
+          <div class="stat-value">{{ total_categories }}</div>
+          <div class="stat-label">Categories</div>
+          <div class="stat-change"><i class="fas fa-arrow-up"></i> +1 this week</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-seedling"></i></div>
+        <div>
+          <div class="stat-value">{{ total_ingredients }}</div>
+          <div class="stat-label">Ingredients</div>
+          <div class="stat-change"><i class="fas fa-arrow-up"></i> +12 this week</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon yellow"><i class="fas fa-star"></i></div>
+        <div>
+          <div class="stat-value">{{ avg_rating }}</div>
+          <div class="stat-label">Avg Rating</div>
+          <div class="stat-stars">
+            <span class="star-display" data-rating="{{ avg_rating }}"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POPULAR RECIPES -->
+    <div class="section-header fade-in">
+      <h2>Popular Recipes</h2>
+      <a href="{{ url_for('all_recipes') }}?sort=rating" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="recipe-grid" style="margin-bottom:28px">
+      {% for r in popular %}
+      <div class="recipe-card card-animate">
+        <div class="recipe-card-img">
+          <img src="{{ r.image }}" alt="{{ r.title }}" loading="lazy">
+          <span class="card-badge badge-{{ r.cuisine|lower }}">{{ r.cuisine }}</span>
+          <button class="card-fav-btn {% if r.id in fav_ids|default([]) %}active{% endif %}" data-id="{{ r.id }}" title="Favorite">
+            <i class="fas fa-heart"></i>
+          </button>
+          <button class="card-save-btn {% if r.id in saved_ids|default([]) %}active{% endif %}" data-id="{{ r.id }}" title="Save">
+            <i class="fas fa-bookmark"></i>
+          </button>
+        </div>
+        <div class="recipe-card-body">
+          <h3><a href="{{ url_for('recipe_detail', recipe_id=r.id) }}">{{ r.title }}</a></h3>
+          <div class="recipe-meta">
+            <span><i class="fas fa-star star"></i> {{ r.rating }}</span>
+            <span><i class="fas fa-clock"></i> {{ r.cook_time }} min</span>
+            <a href="{{ url_for('recipe_detail', recipe_id=r.id) }}" style="margin-left:auto">
+              <i class="fas fa-bookmark" style="color:var(--text-muted)"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- CATEGORIES -->
+    <div class="section-header fade-in">
+      <h2>Categories</h2>
+      <a href="{{ url_for('categories') }}" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+    </div>
+    {% set cat_icons = {
+      'Breakfast': ('☀️', '#FEF9C3'),
+      'Lunch': ('🥗', '#DCFCE7'),
+      'Dinner': ('🍽️', '#EDE9FE'),
+      'Desserts': ('🎂', '#FCE7F3'),
+      'Snacks': ('🍟', '#FEF3C7'),
+      'Beverages': ('🥤', '#DBEAFE'),
+      'Other': ('🍴', '#F3F4F6')
+    } %}
+    <div class="category-grid fade-in">
+      {% for cat in categories %}
+      <a href="{{ url_for('category_detail', cat_name=cat.category) }}" class="category-pill">
+        <div class="cat-icon" style="background:{{ cat_icons.get(cat.category, ('🍴','#F3F4F6'))[1] }}">
+          {{ cat_icons.get(cat.category, ('🍴','#F3F4F6'))[0] }}
+        </div>
+        <div>
+          <div class="cat-name">{{ cat.category }}</div>
+          <div class="cat-count">{{ cat.cnt }} recipes</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+
+    <!-- TRENDING RECIPES -->
+    <div class="section-header fade-in">
+      <h2>Trending Recipes</h2>
+      <button onclick="goRandom()" class="view-all"><i class="fas fa-shuffle"></i> Random</button>
+    </div>
+    <div class="recipe-grid" style="grid-template-columns:repeat(3,1fr)">
+      {% for r in trending[:3] %}
+      <div class="recipe-card card-animate">
+        <div class="recipe-card-img">
+          <img src="{{ r.image }}" alt="{{ r.title }}" loading="lazy">
+          <span class="card-badge badge-{{ r.cuisine|lower }}">{{ r.cuisine }}</span>
+          <button class="card-fav-btn" data-id="{{ r.id }}"><i class="fas fa-heart"></i></button>
+        </div>
+        <div class="recipe-card-body">
+          <h3><a href="{{ url_for('recipe_detail', recipe_id=r.id) }}">{{ r.title }}</a></h3>
+          <div class="recipe-meta">
+            <span><i class="fas fa-star star"></i> {{ r.rating }}</span>
+            <span><i class="fas fa-clock"></i> {{ r.cook_time }} min</span>
+            <span class="difficulty-badge diff-{{ r.difficulty|lower }}">{{ r.difficulty }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div><!-- /home-main -->
+
+  <!-- RIGHT SIDEBAR -->
+  <div class="home-sidebar">
+
+    <!-- TOP INGREDIENTS -->
+    <div class="panel fade-in">
+      <div class="panel-title">Top Ingredients</div>
+      {% for ing in top_ingredients %}
+      <div class="ingredient-row">
+        <div class="ing-dot"></div>
+        <span class="ing-name">{{ ing.item|title }}</span>
+        <span class="ing-count">{{ ing.cnt }} recipes</span>
+      </div>
+      {% endfor %}
+      <a href="{{ url_for('ingredients') }}" class="btn-explore" style="display:block;text-align:center;margin-top:12px;padding:9px 0">
+        View All Ingredients
+      </a>
+    </div>
+
+    <!-- QUICK SEARCH -->
+    <div class="panel fade-in">
+      <div class="panel-title">Quick Search</div>
+      <select class="quick-select" id="qsCat">
+        <option value="">Select Category</option>
+        {% for cat in all_categories %}
+        <option value="{{ cat }}">{{ cat }}</option>
+        {% endfor %}
+      </select>
+      <select class="quick-select" id="qsCuisine">
+        <option value="">Select Cuisine</option>
+        {% for c in cuisines %}
+        <option value="{{ c }}">{{ c }}</option>
+        {% endfor %}
+      </select>
+      <select class="quick-select" id="qsTime">
+        <option value="">Select Cooking Time</option>
+        <option value="15">Under 15 min</option>
+        <option value="30">Under 30 min</option>
+        <option value="60">Under 60 min</option>
+      </select>
+      <button class="btn-quick-search" onclick="quickSearch()">
+        <i class="fas fa-magnifying-glass"></i> Search Recipes
+      </button>
+    </div>
+
+    <!-- RECENT RECIPES -->
+    <div class="panel fade-in">
+      <div class="panel-title">Recent Recipes</div>
+      {% for r in recent %}
+      <div class="recent-item">
+        <img class="recent-img" src="{{ r.image }}" alt="{{ r.title }}" loading="lazy">
+        <div class="recent-info">
+          <h4><a href="{{ url_for('recipe_detail', recipe_id=r.id) }}">{{ r.title }}</a></h4>
+          <span>{{ r.category }} · {{ r.cook_time }} min</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div><!-- /home-sidebar -->
+</div><!-- /home-grid -->
+{% endblock %}

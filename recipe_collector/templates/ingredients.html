@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Ingredients – Recipe Collector{% endblock %}
+{% block content %}
+<div class="section-header fade-in" style="margin-bottom:16px">
+  <h2>Ingredients</h2>
+</div>
+
+<form method="get" class="filters-bar fade-in" style="margin-bottom:20px">
+  <input type="text" name="q" class="search-input-bar" placeholder="Search ingredients..." value="{{ q }}">
+  <button type="submit" class="btn-filter"><i class="fas fa-search"></i> Search</button>
+  {% if q %}<a href="{{ url_for('ingredients') }}" class="btn-filter" style="background:var(--text-muted)">Clear</a>{% endif %}
+</form>
+
+{% set ing_emojis = ['🧅','🧄','🍅','🥩','🐔','🧀','🥛','🫙','🌶️','🍋','🥦','🥕','🌿','🫒','🧈','🍳','🌾','🥚'] %}
+<div class="ingredients-grid">
+  {% for ing in ingredients %}
+  <a href="{{ url_for('ingredient_detail', ing_name=ing.item) }}" class="ing-card card-animate">
+    <div class="ing-card-icon">{{ ing_emojis[loop.index0 % ing_emojis|length] }}</div>
+    <div class="ing-card-name">{{ ing.item }}</div>
+    <div class="ing-card-count">{{ ing.cnt }} recipes</div>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

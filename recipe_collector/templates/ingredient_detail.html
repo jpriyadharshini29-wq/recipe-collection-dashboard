@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Recipes with {{ ingredient }} – Recipe Collector{% endblock %}
+{% block content %}
+<div class="section-header fade-in" style="margin-bottom:20px">
+  <div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px">
+      <a href="{{ url_for('ingredients') }}">Ingredients</a> &rsaquo; {{ ingredient|title }}
+    </div>
+    <h2>Recipes with {{ ingredient|title }}</h2>
+  </div>
+  <span style="font-size:13px;color:var(--text-muted)">{{ recipes|length }} recipes</span>
+</div>
+
+{% if recipes %}
+<div class="recipe-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+  {% for r in recipes %}
+  <div class="recipe-card card-animate">
+    <div class="recipe-card-img">
+      <img src="{{ r.image }}" alt="{{ r.title }}" loading="lazy">
+      <span class="card-badge badge-{{ r.cuisine|lower }}">{{ r.cuisine }}</span>
+      <button class="card-fav-btn" data-id="{{ r.id }}"><i class="fas fa-heart"></i></button>
+    </div>
+    <div class="recipe-card-body">
+      <h3><a href="{{ url_for('recipe_detail', recipe_id=r.id) }}">{{ r.title }}</a></h3>
+      <div class="recipe-meta">
+        <span><i class="fas fa-star star"></i> {{ r.rating }}</span>
+        <span><i class="fas fa-clock"></i> {{ r.cook_time }}m</span>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="fas fa-seedling"></i>
+  <h3>No recipes found</h3>
+  <p>No recipes found with "{{ ingredient }}"</p>
+  <a href="{{ url_for('ingredients') }}" class="btn-explore">Browse Ingredients</a>
+</div>
+{% endif %}
+{% endblock %}

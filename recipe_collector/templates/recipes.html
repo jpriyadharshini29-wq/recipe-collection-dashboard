@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}All Recipes – Recipe Collector{% endblock %}
+
+{% block content %}
+<div class="section-header fade-in" style="margin-bottom:16px">
+  <h2>All Recipes</h2>
+  <span class="results-count">{{ total }} recipes found</span>
+</div>
+
+<!-- FILTERS -->
+<form method="get" class="filters-bar fade-in">
+  <input type="text" name="q" class="search-input-bar" placeholder="Search recipes..." value="{{ q }}">
+  <select name="category" class="filter-select">
+    <option value="">All Categories</option>
+    {% for cat in all_categories %}
+    <option value="{{ cat }}" {% if cat==category %}selected{% endif %}>{{ cat }}</option>
+    {% endfor %}
+  </select>
+  <select name="cuisine" class="filter-select">
+    <option value="">All Cuisines</option>
+    {% for c in cuisines %}
+    <option value="{{ c }}" {% if c==cuisine %}selected{% endif %}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <select name="difficulty" class="filter-select">
+    <option value="">All Difficulties</option>
+    <option value="Easy" {% if difficulty=='Easy' %}selected{% endif %}>Easy</option>
+    <option value="Medium" {% if difficulty=='Medium' %}selected{% endif %}>Medium</option>
+    <option value="Hard" {% if difficulty=='Hard' %}selected{% endif %}>Hard</option>
+  </select>
+  <select name="sort" class="filter-select">
+    <option value="rating" {% if sort=='rating' %}selected{% endif %}>Top Rated</option>
+    <option value="newest" {% if sort=='newest' %}selected{% endif %}>Newest</option>
+    <option value="time" {% if sort=='time' %}selected{% endif %}>Quickest</option>
+    <option value="name" {% if sort=='name' %}selected{% endif %}>A–Z</option>
+  </select>
+  <button type="submit" class="btn-filter"><i class="fas fa-filter"></i> Filter</button>
+  {% if q or category or cuisine or difficulty %}
+  <a href="{{ url_for('all_recipes') }}" class="btn-filter" style="background:var(--text-muted)">Clear</a>
+  {% endif %}
+</form>
+
+<!-- RECIPE GRID -->
+{% if recipes %}
+<div class="recipe-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+  {% for r in recipes %}
+  <div class="recipe-card card-animate">
+    <div class="recipe-card-img">
+      <img src="{{ r.image }}" alt="{{ r.title }}" loading="lazy">
+      <span class="card-badge badge-{{ r.cuisine|lower }}">{{ r.cuisine }}</span>
+      <button class="card-fav-btn {% if r.id in fav_ids %}active{% endif %}" data-id="{{ r.id }}">
+        <i class="fas fa-heart"></i>
+      </button>
+      <button class="card-save-btn {% if r.id in saved_ids %}active{% endif %}" data-id="{{ r.id }}">
+        <i class="fas fa-bookmark"></i>
+      </button>
+    </div>
+    <div class="recipe-card-body">
+      <h3><a href="{{ url_for('recipe_detail', recipe_id=r.id) }}">{{ r.title }}</a></h3>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px;line-height:1.4">
+        {{ r.description[:80] }}...
+      </p>
+      <div class="recipe-meta">
+        <span><i class="fas fa-star star"></i> {{ r.rating }}</span>
+        <span><i class="fas fa-clock"></i> {{ r.cook_time }}m</span>
+        <span class="difficulty-badge diff-{{ r.difficulty|lower }}">{{ r.difficulty }}</span>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- PAGINATION -->
+{% if total_pages > 1 %}
+<div class="pagination">
+  {% if page > 1 %}
+  <a href="?{{ request.query_string.decode().replace('page='+page|string,'') }}&page={{ page-1 }}" class="page-btn">
+    <i class="fas fa-chevron-left"></i>
+  </a>
+  {% endif %}
+  {% for p in range(1, total_pages+1) %}
+  {% if p == page %}
+  <span class="page-btn active">{{ p }}</span>
+  {% elif p == 1 or p == total_pages or (p >= page-2 and p <= page+2) %}
+  <a href="?{{ request.query_string.decode().replace('page='+page|string,'') }}&page={{ p }}" class="page-btn">{{ p }}</a>
+  {% elif p == page-3 or p == page+3 %}
+  <span class="page-btn" style="pointer-events:none">...</span>
+  {% endif %}
+  {% endfor %}
+  {% if page < total_pages %}
+  <a href="?{{ request.query_string.decode().replace('page='+page|string,'') }}&page={{ page+1 }}" class="page-btn">
+    <i class="fas fa-chevron-right"></i>
+  </a>
+  {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state fade-in">
+  <i class="fas fa-face-sad-tear"></i>
+  <h3>No recipes found</h3>
+  <p>Try adjusting your search or filters</p>
+  <a href="{{ url_for('all_recipes') }}" class="btn-explore">Clear filters</a>
+</div>
+{% endif %}
+{% endblock %}

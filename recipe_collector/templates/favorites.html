@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Favorites – Recipe Collector{% endblock %}
+{% block content %}
+<div class="section-header fade-in" style="margin-bottom:20px">
+  <h2><i class="fas fa-heart" style="color:#EF4444;margin-right:8px"></i>My Favorites</h2>
+  <span style="font-size:13px;color:var(--text-muted)">{{ recipes|length }} recipes</span>
+</div>
+
+{% if recipes %}
+<div class="recipe-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+  {% for r in recipes %}
+  <div class="recipe-card card-animate" id="fav-card-{{ r.id }}">
+    <div class="recipe-card-img">
+      <img src="{{ r.image }}" alt="{{ r.title }}" loading="lazy">
+      <span class="card-badge badge-{{ r.cuisine|lower }}">{{ r.cuisine }}</span>
+      <button class="card-fav-btn active" data-id="{{ r.id }}" onclick="removeFav({{ r.id }})">
+        <i class="fas fa-heart"></i>
+      </button>
+    </div>
+    <div class="recipe-card-body">
+      <h3><a href="{{ url_for('recipe_detail', recipe_id=r.id) }}">{{ r.title }}</a></h3>
+      <div class="recipe-meta">
+        <span><i class="fas fa-star star"></i> {{ r.rating }}</span>
+        <span><i class="fas fa-clock"></i> {{ r.cook_time }}m</span>
+        <span class="difficulty-badge diff-{{ r.difficulty|lower }}">{{ r.difficulty }}</span>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state fade-in">
+  <i class="fas fa-heart"></i>
+  <h3>No favorites yet</h3>
+  <p>Start exploring recipes and heart the ones you love</p>
+  <a href="{{ url_for('all_recipes') }}" class="btn-explore">Explore Recipes</a>
+</div>
+{% endif %}
+
+{% block extra_js %}
+<script>
+async function removeFav(id) {
+  const res = await fetch(`/api/favorite/${id}`, { method: 'POST' });
+  const data = await res.json();
+  if (data.action === 'removed') {
+    document.getElementById(`fav-card-${id}`).style.opacity = '0';
+    setTimeout(() => document.getElementById(`fav-card-${id}`)?.remove(), 300);
+    showToast('Removed from favorites', 'info');
+  }
+}
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Meal Planner – Recipe Collector{% endblock %}
+
+{% block content %}
+<div class="section-header fade-in" style="margin-bottom:20px">
+  <h2><i class="fas fa-calendar-days" style="color:var(--orange);margin-right:8px"></i>Meal Planner</h2>
+  <div style="display:flex;gap:10px;align-items:center">
+    <input type="date" id="weekPicker" value="{{ week_start }}"
+      style="padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--card-bg);color:var(--text);font-size:13px"
+      onchange="window.location='/meal-planner?week='+this.value">
+  </div>
+</div>
+
+<div style="overflow-x:auto">
+  <div class="planner-grid">
+    {% for day in days %}
+    <div class="planner-day">
+      <div class="planner-day-header">{{ day[:3] }}</div>
+      <div class="planner-slots">
+        {% for mt in meal_types %}
+        {% set slot = plan_grid[day][mt] %}
+        <div class="planner-slot {% if slot %}filled{% endif %}"
+             onclick="openPlannerModal('{{ day }}','{{ mt }}','{{ week_start }}')">
+          <div class="slot-meal-type">{{ mt }}</div>
+          {% if slot %}
+          <div class="slot-recipe">{{ slot.title }}</div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:2px">{{ slot.cook_time }}m</div>
+          {% else %}
+          <div style="font-size:10px;color:var(--text-muted)">+ Add</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div style="margin-top:20px;padding:16px;background:var(--card-bg);border-radius:var(--radius);border:1px solid var(--border);font-size:13px;color:var(--text-muted)">
+  <i class="fas fa-lightbulb" style="color:var(--orange);margin-right:6px"></i>
+  Click any slot to assign a recipe. Your meal plan is saved automatically.
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="plannerModal">
+  <div class="modal">
+    <h3 id="modalTitle">Add Meal</h3>
+    <select class="modal-select" id="plannerRecipeSelect">
+      <option value="">– Remove meal –</option>
+      {% for r in all_recipes %}
+      <option value="{{ r.id }}">{{ r.title }} ({{ r.category }})</option>
+      {% endfor %}
+    </select>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closePlannerModal()">Cancel</button>
+      <button class="btn-confirm" onclick="saveMealPlan()">Save</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

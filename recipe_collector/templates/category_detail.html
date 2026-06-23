@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ category }} Recipes – Recipe Collector{% endblock %}
+{% block content %}
+<div class="section-header fade-in" style="margin-bottom:20px">
+  <div>
+    <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px">
+      <a href="{{ url_for('categories') }}">Categories</a> &rsaquo; {{ category }}
+    </div>
+    <h2>{{ category }} Recipes</h2>
+  </div>
+  <span style="font-size:13px;color:var(--text-muted)">{{ recipes|length }} recipes</span>
+</div>
+
+{% if recipes %}
+<div class="recipe-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+  {% for r in recipes %}
+  <div class="recipe-card card-animate">
+    <div class="recipe-card-img">
+      <img src="{{ r.image }}" alt="{{ r.title }}" loading="lazy">
+      <span class="card-badge badge-{{ r.cuisine|lower }}">{{ r.cuisine }}</span>
+      <button class="card-fav-btn" data-id="{{ r.id }}"><i class="fas fa-heart"></i></button>
+      <button class="card-save-btn" data-id="{{ r.id }}"><i class="fas fa-bookmark"></i></button>
+    </div>
+    <div class="recipe-card-body">
+      <h3><a href="{{ url_for('recipe_detail', recipe_id=r.id) }}">{{ r.title }}</a></h3>
+      <div class="recipe-meta">
+        <span><i class="fas fa-star star"></i> {{ r.rating }}</span>
+        <span><i class="fas fa-clock"></i> {{ r.cook_time }}m</span>
+        <span class="difficulty-badge diff-{{ r.difficulty|lower }}">{{ r.difficulty }}</span>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="fas fa-plate-utensils"></i>
+  <h3>No recipes in this category</h3>
+  <p>Check back later for new recipes</p>
+  <a href="{{ url_for('all_recipes') }}" class="btn-explore">Browse All Recipes</a>
+</div>
+{% endif %}
+{% endblock %}

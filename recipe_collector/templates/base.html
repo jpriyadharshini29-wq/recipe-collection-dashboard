@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Recipe Collector{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fas fa-hat-chef"></i></div>
+    <div>
+      <div class="logo-title">Recipe Collector</div>
+      <div class="logo-tagline">Discover · Cook · Enjoy.</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="{{ url_for('home') }}" class="nav-item {% if request.endpoint=='home' %}active{% endif %}">
+      <i class="fas fa-house"></i><span>Home</span>
+    </a>
+    <a href="{{ url_for('all_recipes') }}" class="nav-item {% if request.endpoint=='all_recipes' %}active{% endif %}">
+      <i class="fas fa-grid-2"></i><span>All Recipes</span>
+    </a>
+    <a href="{{ url_for('categories') }}" class="nav-item {% if request.endpoint in ['categories','category_detail'] %}active{% endif %}">
+      <i class="fas fa-layer-group"></i><span>Categories</span>
+    </a>
+    <a href="{{ url_for('ingredients') }}" class="nav-item {% if request.endpoint in ['ingredients','ingredient_detail'] %}active{% endif %}">
+      <i class="fas fa-seedling"></i><span>Ingredients</span>
+    </a>
+    <a href="{{ url_for('favorites') }}" class="nav-item {% if request.endpoint=='favorites' %}active{% endif %}">
+      <i class="fas fa-heart"></i><span>Favorites</span>
+    </a>
+    <a href="{{ url_for('saved') }}" class="nav-item {% if request.endpoint=='saved' %}active{% endif %}">
+      <i class="fas fa-bookmark"></i><span>Saved Recipes</span>
+    </a>
+    <a href="{{ url_for('meal_planner') }}" class="nav-item {% if request.endpoint=='meal_planner' %}active{% endif %}">
+      <i class="fas fa-calendar-days"></i><span>Meal Planner</span>
+    </a>
+    <a href="{{ url_for('shopping_list') }}" class="nav-item {% if request.endpoint=='shopping_list' %}active{% endif %}">
+      <i class="fas fa-cart-shopping"></i><span>Shopping List</span>
+    </a>
+    <a href="{{ url_for('about') }}" class="nav-item {% if request.endpoint=='about' %}active{% endif %}">
+      <i class="fas fa-circle-info"></i><span>About</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-cta">
+    <div class="cta-icon"><i class="fas fa-hat-chef"></i></div>
+    <div class="cta-title">Welcome!</div>
+    <p class="cta-text">Discover amazing recipes from around the world.</p>
+    <a href="{{ url_for('all_recipes') }}" class="btn-explore">Explore Recipes</a>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<div class="main-wrapper">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+    <div class="search-container">
+      <i class="fas fa-magnifying-glass search-icon"></i>
+      <input type="text" id="globalSearch" placeholder="Search for recipes, ingredients, cuisines..." autocomplete="off">
+      <div class="search-suggestions" id="searchSuggestions"></div>
+    </div>
+    <div class="topbar-actions">
+      <button class="topbar-btn" id="darkToggle" title="Toggle dark mode"><i class="fas fa-moon"></i></button>
+      <a href="{{ url_for('favorites') }}" class="topbar-btn" title="Favorites"><i class="fas fa-heart"></i></a>
+      <button class="btn-login" onclick="showToast('Login feature coming soon!','info')">
+        <i class="fas fa-user"></i> Login
+      </button>
+    </div>
+  </header>
+
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<!-- BACK TO TOP -->
+<button class="back-to-top" id="backToTop" title="Back to top"><i class="fas fa-chevron-up"></i></button>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- LOADING SPINNER -->
+<div class="page-loader" id="pageLoader"><div class="spinner"></div></div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

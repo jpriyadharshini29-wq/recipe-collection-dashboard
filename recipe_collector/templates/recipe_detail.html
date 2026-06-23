@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}{{ recipe.title }} – Recipe Collector{% endblock %}
+
+{% block content %}
+<!-- BREADCRUMB -->
+<div style="font-size:13px;color:var(--text-muted);margin-bottom:16px">
+  <a href="{{ url_for('home') }}">Home</a> &rsaquo;
+  <a href="{{ url_for('all_recipes') }}">Recipes</a> &rsaquo;
+  <a href="{{ url_for('category_detail', cat_name=recipe.category) }}">{{ recipe.category }}</a> &rsaquo;
+  <span style="color:var(--text)">{{ recipe.title }}</span>
+</div>
+
+<!-- HERO -->
+<div class="detail-hero fade-in">
+  <img src="{{ recipe.image }}" alt="{{ recipe.title }}">
+  <div class="detail-hero-overlay"></div>
+  <div class="detail-hero-content">
+    <div style="margin-bottom:8px">
+      <span class="card-badge badge-{{ recipe.cuisine|lower }}" style="position:static;display:inline-block">
+        {{ recipe.cuisine }}
+      </span>
+      <span style="margin-left:8px" class="difficulty-badge diff-{{ recipe.difficulty|lower }}">{{ recipe.difficulty }}</span>
+    </div>
+    <h1>{{ recipe.title }}</h1>
+    <div class="detail-meta">
+      <span><i class="fas fa-star" style="color:#FBBF24"></i> {{ recipe.rating }}/5</span>
+      <span><i class="fas fa-clock"></i> {{ recipe.cook_time }} minutes</span>
+      <span><i class="fas fa-users"></i> {{ recipe.servings }} servings</span>
+      <span><i class="fas fa-layer-group"></i> {{ recipe.category }}</span>
+      {% if recipe.calories %}<span><i class="fas fa-fire"></i> {{ recipe.calories }} cal</span>{% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- ACTION BUTTONS -->
+<div class="action-buttons fade-in">
+  <button id="detailFavBtn" class="btn-action {% if is_fav %}active{% endif %}" onclick="toggleDetailFav({{ recipe.id }})">
+    <i class="fas fa-heart"></i> <span>{% if is_fav %}Favorited{% else %}Favorite{% endif %}</span>
+  </button>
+  <button id="detailSaveBtn" class="btn-action {% if is_saved %}active{% endif %}" onclick="toggleDetailSave({{ recipe.id }})">
+    <i class="fas fa-bookmark"></i> <span>{% if is_saved %}Saved{% else %}Save{% endif %}</span>
+  </button>
+  <button class="btn-action" onclick="generateShoppingList({{ recipe.id }})">
+    <i class="fas fa-cart-plus"></i> Add to Shopping List
+  </button>
+  <button class="btn-action" onclick="shareRecipe('{{ recipe.title }}')">
+    <i class="fas fa-share-nodes"></i> Share
+  </button>
+  <button class="btn-action" onclick="printRecipe()">
+    <i class="fas fa-print"></i> Print
+  </button>
+</div>
+
+<div class="detail-grid">
+  <div>
+    <!-- DESCRIPTION -->
+    <div class="info-card fade-in">
+      <h3><i class="fas fa-circle-info" style="color:var(--orange);margin-right:8px"></i>About This Recipe</h3>
+      <p style="font-size:15px;line-height:1.7;color:var(--text-muted)">{{ recipe.description }}</p>
+    </div>
+
+    <!-- INGREDIENTS -->
+    <div class="info-card fade-in">
+      <h3><i class="fas fa-seedling" style="color:var(--orange);margin-right:8px"></i>Ingredients</h3>
+      <ul class="ingredient-list">
+        {% for ing in ingredients %}
+        <li>
+          <span class="ingredient-qty">{{ ing.quantity }}</span>
+          <span>{{ ing.item }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- INSTRUCTIONS -->
+    <div class="info-card fade-in">
+      <h3><i class="fas fa-list-ol" style="color:var(--orange);margin-right:8px"></i>Instructions</h3>
+      <div class="step-list">
+        {% for step in steps %}
+        <div class="step-item">
+          <div class="step-num">{{ step.step_no }}</div>
+          <div class="step-text">{{ step.instruction }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- NUTRITION -->
+    {% if nutrition %}
+    <div class="info-card fade-in">
+      <h3><i class="fas fa-chart-pie" style="color:var(--orange);margin-right:8px"></i>Nutrition Facts</h3>
+      <div class="nutrition-grid">
+        <div class="nutrition-item">
+          <div class="nutrition-value">{{ nutrition.calories }}</div>
+          <div class="nutrition-label">Calories</div>
+        </div>
+        <div class="nutrition-item">
+          <div class="nutrition-value">{{ nutrition.protein }}</div>
+          <div class="nutrition-label">Protein</div>
+        </div>
+        <div class="nutrition-item">
+          <div class="nutrition-value">{{ nutrition.carbs }}</div>
+          <div class="nutrition-label">Carbs</div>
+        </div>
+        <div class="nutrition-item">
+          <div class="nutrition-value">{{ nutrition.fat }}</div>
+          <div class="nutrition-label">Fat</div>
+        </div>
+        <div class="nutrition-item">
+          <div class="nutrition-value">{{ nutrition.fiber }}</div>
+          <div class="nutrition-label">Fiber</div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div>
+    <!-- QUICK INFO -->
+    <div class="info-card fade-in">
+      <h3>Quick Info</h3>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--border)">
+          <span style="color:var(--text-muted)"><i class="fas fa-clock" style="margin-right:8px"></i>Cook Time</span>
+          <strong>{{ recipe.cook_time }} min</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--border)">
+          <span style="color:var(--text-muted)"><i class="fas fa-signal" style="margin-right:8px"></i>Difficulty</span>
+          <span class="difficulty-badge diff-{{ recipe.difficulty|lower }}">{{ recipe.difficulty }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--border)">
+          <span style="color:var(--text-muted)"><i class="fas fa-users" style="margin-right:8px"></i>Servings</span>
+          <strong>{{ recipe.servings }}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--border)">
+          <span style="color:var(--text-muted)"><i class="fas fa-layer-group" style="margin-right:8px"></i>Category</span>
+          <a href="{{ url_for('category_detail', cat_name=recipe.category) }}" style="color:var(--orange);font-weight:600">{{ recipe.category }}</a>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;padding:8px 0">
+          <span style="color:var(--text-muted)"><i class="fas fa-globe" style="margin-right:8px"></i>Cuisine</span>
+          <strong>{{ recipe.cuisine }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAR RATING DISPLAY -->
+    <div class="info-card fade-in" style="text-align:center">
+      <div style="font-size:48px;font-weight:800;color:var(--orange)">{{ recipe.rating }}</div>
+      <div style="font-size:22px;color:#FBBF24;margin:4px 0">
+        <span class="star-display" data-rating="{{ recipe.rating }}"></span>
+      </div>
+      <div style="font-size:13px;color:var(--text-muted)">Recipe Rating</div>
+    </div>
+
+    <!-- SIMILAR RECIPES -->
+    {% if similar %}
+    <div class="info-card fade-in">
+      <h3>Similar Recipes</h3>
+      {% for r in similar %}
+      <a href="{{ url_for('recipe_detail', recipe_id=r.id) }}" class="recent-item" style="display:flex">
+        <img class="recent-img" src="{{ r.image }}" alt="{{ r.title }}">
+        <div class="recent-info">
+          <h4>{{ r.title }}</h4>
+          <span><i class="fas fa-star" style="color:#FBBF24"></i> {{ r.rating }} · {{ r.cook_time }} min</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
